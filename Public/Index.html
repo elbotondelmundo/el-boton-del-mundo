@@ -230,6 +230,21 @@ button.addEventListener("click", async () => {
 
     counter.textContent =
       Number(total).toLocaleString("es-ES");
+    
+    // REGISTRAR PAÍS
+    
+try {
+  const countryResponse = await fetch("/api/country", {
+    method: "POST"
+  });
+
+  const countryData = await countryResponse.json();
+
+  console.log("País registrado:", countryData);
+
+} catch (error) {
+  console.error("Error al registrar país:", error);
+}
 
     statusText.textContent =
       "¡Tu pulsación cuenta para todo el mundo!";
