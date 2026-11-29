@@ -240,7 +240,15 @@ try {
 
   const countryData = await countryResponse.json();
 
-  console.log("País registrado:", countryData);
+console.log("País registrado:", countryData);
+
+if (countryData.success) {
+  statusText.textContent =
+    "Pulsación registrada en: " + countryData.country;
+} else {
+  statusText.textContent =
+    "Error al registrar país: " + countryData.message;
+}
 
 } catch (error) {
   console.error("Error al registrar país:", error);
