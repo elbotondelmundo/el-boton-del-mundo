@@ -50,15 +50,14 @@ export async function onRequest(context) {
       total
     });
 
-  } catch (error) {
+    } catch (error) {
 
     console.error("Error registrando país:", error);
 
     return Response.json({
       success: false,
-      message: "No se pudo registrar el país"
+      message: String(error.message || error)
     }, {
       status: 500
     });
   }
-}
