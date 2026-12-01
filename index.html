@@ -231,6 +231,25 @@ button.addEventListener("click", async () => {
     counter.textContent =
       Number(total).toLocaleString("es-ES");
 
+    // REGISTRAR PAÍS DE LA PULSACIÓN
+
+try {
+  const countryResponse = await fetch("/api/country", {
+    method: "POST"
+  });
+
+  const countryResult = await countryResponse.json();
+
+  if (!countryResponse.ok || !countryResult.success) {
+    console.error("No se pudo registrar el país:", countryResult);
+  } else {
+    console.log("País registrado:", countryResult.country);
+  }
+
+} catch (countryError) {
+  console.error("Error al registrar el país:", countryError);
+}
+
     statusText.textContent =
       "¡Tu pulsación cuenta para todo el mundo!";
 
