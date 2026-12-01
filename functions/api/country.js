@@ -39,7 +39,10 @@ export async function onRequest(context) {
     );
 
     if (!response.ok) {
-      throw new Error(await response.text());
+      const errorText = await response.text();
+      throw new Error(
+        "Error " + response.status + ": " + errorText
+      );
     }
 
     const total = await response.json();
@@ -50,7 +53,7 @@ export async function onRequest(context) {
       total
     });
 
-    } catch (error) {
+  } catch (error) {
 
     console.error("Error registrando país:", error);
 
@@ -60,4 +63,6 @@ export async function onRequest(context) {
     }, {
       status: 500
     });
+
   }
+}
