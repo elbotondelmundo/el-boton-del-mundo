@@ -300,6 +300,191 @@ onlineChannel
   
 </script>
 
+<section id="world-globe-section">
+  <h2>EL MUNDO ESTÁ PULSANDO</h2>
+  <p>Un mundo. Millones de pulsaciones.</p>
+
+  <div id="world-globe"></div>
+
+  <div id="globe-info">
+    Toca un país para descubrir sus pulsaciones.
+  </div>
+</section>
+
+<style>
+#world-globe-section {
+  width: 100%;
+  margin: 45px auto 20px;
+  padding: 20px 10px;
+  text-align: center;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+#world-globe-section h2 {
+  font-size: 21px;
+  letter-spacing: 2px;
+}
+
+#world-globe-section p {
+  color: #aaa;
+  font-size: 14px;
+}
+
+#world-globe {
+  width: 100%;
+  max-width: 650px;
+  height: 420px;
+  margin: auto;
+  overflow: hidden;
+}
+
+#globe-info {
+  color: white;
+  font-size: 15px;
+  padding: 12px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+
+<script>
+(async function () {
+  const container = document.getElementById("world-globe");
+  const info = document.getElementById("globe-info");
+
+  try {
+    if (typeof Globe === "undefined") {
+      throw new Error("No se pudo cargar Globe.gl");
+    }
+
+    const [dataResponse, mapResponse] = await Promise.all([
+      fetch("/api/countries"),
+      fetch("https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson")
+    ]);
+
+    if (!dataResponse.ok || !mapResponse.ok) {
+      throw new Error("No se pudieron descargar los datos");
+    }
+
+    const result = await dataResponse.json();
+    const world = await mapResponse.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "Error consultando países");
+    }
+
+    const totals = {};
+
+    result.countries.forEach(item => {
+      totals[item.country_code] = Number(item.total);
+    });
+
+    const countries = world.features.filter(country => {
+      const code = country.properties["ISO3166-1-Alpha-2"];
+      return code && code !== "-99";
+    });
+
+    const maxTotal = Math.max(1, ...Object.values(totals));
+
+    const nameFor = code => {
+      try {
+        return new Intl.DisplayNames(["es"], {
+          type: "region"
+        }).of(code);
+      } catch {
+        return code;
+      }
+    };
+
+    const globe = new Globe(container)
+      .backgroundColor("#080b16")
+      .globeImageUrl(
+        "https://unpkg.com/three-globe/example/img/earth-night.jpg"
+      )
+      .showAtmosphere(true)
+      .atmosphereColor("#368cff")
+      .atmosphereAltitude(0.18)
+      .polygonsData(countries)
+      .polygonCapColor(country => {
+        const code = country.properties["ISO3166-1-Alpha-2"];
+        const total = totals[code] || 0;
+
+        if (total === 0) return "#18304c";
+
+        const intensity = Math.min(1, total / maxTotal);
+        return `rgb(120, ${Math.round(25 - intensity * 15)}, ${Math.round(35 - intensity * 20)})`;
+      })
+      .polygonSideColor(() => "#101a2b")
+      .polygonStrokeColor(() => "#62748b")
+      .polygonAltitude(country => {
+        const code = country.properties["ISO3166-1-Alpha-2"];
+        return totals[code] ? 0.012 : 0.003;
+      })
+      .polygonLabel(country => {
+        const code = country.properties["ISO3166-1-Alpha-2"];
+        const total = totals[code] || 0;
+        return `${country.properties.name}: ${total.toLocaleString("es-ES")} pulsaciones`;
+      })
+      .onPolygonClick(country => {
+        const code = country.properties["ISO3166-1-Alpha-2"];
+        const total = totals[code] || 0;
+        info.textContent =
+          `${nameFor(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
+      });
+
+    globe.width(container.clientWidth);
+    globe.height(420);
+
+    globe.controls().autoRotate = true;
+    globe.controls().autoRotateSpeed = 0.35;
+
+    window.addEventListener("resize", () => {
+      globe.width(container.clientWidth);
+    });
+
+    info.textContent = "Globo conectado. Toca un país.";
+
+    setInterval(async () => {
+      try {
+        const response = await fetch("/api/countries");
+        const updated = await response.json();
+
+        if (!updated.success) return;
+
+        Object.keys(totals).forEach(code => delete totals[code]);
+
+        updated.countries.forEach(item => {
+          totals[item.country_code] = Number(item.total);
+        });
+
+        const newMax = Math.max(1, ...Object.values(totals));
+
+        globe
+          .polygonCapColor(country => {
+            const code = country.properties["ISO3166-1-Alpha-2"];
+            const total = totals[code] || 0;
+            if (!total) return "#18304c";
+
+            const intensity = Math.min(1, total / newMax);
+            return `rgb(120, ${Math.round(25 - intensity * 15)}, ${Math.round(35 - intensity * 20)})`;
+          })
+          .polygonAltitude(country => {
+            const code = country.properties["ISO3166-1-Alpha-2"];
+            return totals[code] ? 0.012 : 0.003;
+          });
+
+      } catch (error) {
+        console.error("Actualización del globo:", error);
+      }
+    }, 60000);
+
+  } catch (error) {
+    console.error("Error del globo:", error);
+    info.textContent = "No se pudo cargar el globo. Inténtalo más tarde.";
+  }
+})();
+</script>
 </body>
 </html>
 
