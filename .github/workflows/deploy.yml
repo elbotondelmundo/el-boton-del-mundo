@@ -7,10 +7,10 @@ on:
     branches:
       - main
     paths:
-  - 'index.html'
-  - 'country.js'
-  - 'functions/**'
-  - '.github/workflows/deploy.yml'
+      - 'index.html'
+      - 'country.js'
+      - 'functions/**'
+      - '.github/workflows/deploy.yml'
 
 jobs:
   deploy:
