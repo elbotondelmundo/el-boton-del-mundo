@@ -411,7 +411,7 @@ flex: 0 0 100%;
         "https://unpkg.com/three-globe/example/img/earth-night.jpg"
       )
       .showAtmosphere(true)
-      .atmosphereColor("#368cff")
+      .atmosphereColor("#d4a83f")
       .atmosphereAltitude(0.18)
       .polygonsData(countries)
       .polygonCapColor(country => {
@@ -421,10 +421,10 @@ flex: 0 0 100%;
         if (total === 0) return "#18304c";
 
         const intensity = Math.min(1, total / maxTotal);
-        return `rgb(120, ${Math.round(25 - intensity * 15)}, ${Math.round(35 - intensity * 20)})`;
+        return `rgb(${Math.round(160 + intensity * 95)}, ${Math.round(105 + intensity * 110)}, ${Math.round(25 + intensity * 55)})`;
       })
       .polygonSideColor(() => "#101a2b")
-      .polygonStrokeColor(() => "#62748b")
+      .polygonStrokeColor(() => "#c9a34a")
       .polygonAltitude(country => {
         const code = country.properties["ISO3166-1-Alpha-2"];
         return totals[code] ? 0.012 : 0.003;
@@ -475,7 +475,7 @@ flex: 0 0 100%;
             if (!total) return "#18304c";
 
             const intensity = Math.min(1, total / newMax);
-            return `rgb(120, ${Math.round(25 - intensity * 15)}, ${Math.round(35 - intensity * 20)})`;
+            return `rgb(${Math.round(160 + intensity * 95)}, ${Math.round(105 + intensity * 110)}, ${Math.round(25 + intensity * 55)})`;
           })
           .polygonAltitude(country => {
             const code = country.properties["ISO3166-1-Alpha-2"];
