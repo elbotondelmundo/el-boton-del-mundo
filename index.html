@@ -243,6 +243,50 @@ h1{
     color:#ffffff;
   }
 }
+  #pulse-history{
+  flex:0 0 auto;
+  width:100%;
+  max-width:360px;
+  margin:8px auto;
+  padding:10px;
+  background:#101f35;
+  border:1px solid #29415f;
+  border-radius:12px;
+  box-sizing:border-box;
+}
+
+#pulse-history h3{
+  margin:0 0 8px;
+  color:#e5c77f;
+  font-size:13px;
+  text-align:center;
+  letter-spacing:1px;
+}
+
+.history-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 4px;
+  border-bottom:1px solid #263850;
+  color:#fff;
+  font-size:11px;
+}
+
+.history-row:last-child{
+  border-bottom:none;
+}
+
+.history-country{
+  flex:1;
+  text-align:left;
+}
+
+.history-time{
+  color:#aab4c4;
+  font-size:10px;
+}
 .map-legend{
   flex:0 0 auto;display:flex;align-items:center;
   justify-content:center;gap:12px;
@@ -310,6 +354,12 @@ footer{
     <p>Calculando clasificación...</p>
   </div>
 </div>
+    <div id="pulse-history">
+  <h3>⚡ ÚLTIMAS PULSACIONES</h3>
+  <div id="history-list">
+    <p>Esperando pulsaciones...</p>
+  </div>
+    </div>
 
     <div class="map-legend">
       <span class="legend-item">
