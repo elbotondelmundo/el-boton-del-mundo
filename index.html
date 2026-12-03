@@ -267,11 +267,35 @@ h1{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
-  padding:6px 4px;
-  border-bottom:1px solid #263850;
+  gap:10px;
+  padding:9px 8px;
+  margin:4px 0;
+  border:1px solid #29415f;
+  border-radius:8px;
+  background:linear-gradient(90deg,#142b46,#101f35);
   color:#fff;
+  font-size:12px;
+  transition:all .3s ease;
+}
+
+.history-row:hover{
+  border-color:#d6a743;
+  box-shadow:0 0 10px #d6a74333;
+}
+
+.history-country{
+  flex:1;
+  text-align:left;
+  color:#f0d58f;
+  font-weight:600;
+}
+
+.history-time{
+  color:#c1cde0;
   font-size:11px;
+  background:#1b3552;
+  padding:4px 7px;
+  border-radius:6px;
 }
 
 .history-row:last-child{
