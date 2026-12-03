@@ -116,6 +116,55 @@ h1{
   flex:0 0 auto;min-height:18px;padding:3px 0;
   color:#e5c77f;font-size:11px;text-align:center;
 }
+  #country-ranking{
+  flex:0 0 auto;
+  width:100%;
+  max-width:360px;
+  margin:8px auto;
+  padding:10px;
+  background:#101f35;
+  border:1px solid #29415f;
+  border-radius:12px;
+  box-sizing:border-box;
+}
+
+#country-ranking h3{
+  margin:0 0 8px;
+  color:#e5c77f;
+  font-size:13px;
+  text-align:center;
+  letter-spacing:1px;
+}
+
+.ranking-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:5px 7px;
+  border-bottom:1px solid #263850;
+  color:#fff;
+  font-size:11px;
+}
+
+.ranking-row:last-child{
+  border-bottom:none;
+}
+
+.ranking-position{
+  color:#e5c77f;
+  font-weight:bold;
+  width:25px;
+}
+
+.ranking-country{
+  flex:1;
+  text-align:left;
+}
+
+.ranking-total{
+  color:#fff;
+  font-weight:bold;
+}
 .map-legend{
   flex:0 0 auto;display:flex;align-items:center;
   justify-content:center;gap:12px;
@@ -173,6 +222,13 @@ footer{
     </div>
 
     <div id="map-info">Cargando países...</div>
+
+<div id="country-ranking">
+  <h3>🏆 TOP 10 MUNDIAL</h3>
+  <div id="ranking-list">
+    <p>Calculando clasificación...</p>
+  </div>
+</div>
 
     <div class="map-legend">
       <span class="legend-item">
@@ -381,15 +437,36 @@ async function loadWorldMap(){
     }
 
     function drawColors(){
-      paths.forEach((element,code)=>{
-        const total = totals[code]||0;
-        element.classList.toggle("active",total>0);
-        element.setAttribute(
-          "aria-label",
-          `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`
-        );
-      });
-    }
+  paths.forEach((element,code)=>{
+    const total = totals[code]||0;
+    element.classList.toggle("active",total>0);
+    element.setAttribute(
+      "aria-label",
+      `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`
+    );
+  });
+
+  const rankingList = document.getElementById("ranking-list");
+
+  const ranking = Object.entries(totals)
+    .filter(([code,total])=>total>0)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,10);
+
+  if(!ranking.length){
+    rankingList.innerHTML =
+      '<p style="color:#aab4c4;text-align:center;font-size:11px">Todavía no hay países en el ranking.</p>';
+    return;
+  }
+
+  rankingList.innerHTML = ranking.map(([code,total],index)=>`
+    <div class="ranking-row">
+      <span class="ranking-position">#${index+1}</span>
+      <span class="ranking-country">${countryName(code)}</span>
+      <span class="ranking-total">${total.toLocaleString("es-ES")}</span>
+    </div>
+  `).join("");
+}
 
     features.forEach(country=>{
       const code = country.properties["ISO3166-1-Alpha-2"];
