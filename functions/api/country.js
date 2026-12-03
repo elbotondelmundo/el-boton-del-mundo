@@ -1,3 +1,4 @@
+
 export async function onRequest(context) {
 
   if (context.request.method !== "POST") {
@@ -23,15 +24,18 @@ export async function onRequest(context) {
 
   try {
 
+    const headers = {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`
+    };
+
+    // Actualizar el contador acumulado del país
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/rpc/increment_country`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        },
+        headers,
         body: JSON.stringify({
           p_country_code: country
         })
@@ -39,18 +43,37 @@ export async function onRequest(context) {
     );
 
     if (!response.ok) {
-      const errorText = await response.text();
       throw new Error(
-        "Error " + response.status + ": " + errorText
+        "Error actualizando país: " + await response.text()
       );
     }
 
     const total = await response.json();
 
+    // Guardar esta pulsación en el historial
+    const historyResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/record_pulse`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          p_country_code: country
+        })
+      }
+    );
+
+    if (!historyResponse.ok) {
+      console.error(
+        "Error guardando historial:",
+        await historyResponse.text()
+      );
+    }
+
     return Response.json({
       success: true,
       country,
-      total
+      total,
+      historySaved: historyResponse.ok
     });
 
   } catch (error) {
