@@ -693,6 +693,54 @@ async function loadWorldMap(){
       (error.message || String(error));
   }
 }
+  async function loadHistory() {
+  const historyList = document.getElementById("history-list");
+
+  try {
+    const response = await fetch("/api/history");
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.pulses)) {
+      throw new Error("No se pudo cargar el historial");
+    }
+
+    if (data.pulses.length === 0) {
+      historyList.innerHTML =
+        '<p style="color:#aab4c4;text-align:center;font-size:11px">Todavía no hay pulsaciones.</p>';
+      return;
+    }
+
+    historyList.innerHTML = data.pulses.map(pulse => {
+      const code = String(pulse.country_code || "");
+      const validCode = /^[A-Z]{2}$/.test(code);
+      const flag = validCode
+        ? String.fromCodePoint(...[...code].map(char => 127397 + char.charCodeAt(0)))
+        : "🌍";
+
+      const country = validCode ? countryName(code) : "Desconocido";
+      const time = new Date(pulse.created_at).toLocaleTimeString("es-ES", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      return `
+        <div class="history-row">
+          <span>${flag}</span>
+          <span class="history-country">${country}</span>
+          <span class="history-time">${time}</span>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Historial:", error);
+    historyList.innerHTML =
+      '<p style="color:#ff9999;text-align:center;font-size:11px">No se pudo cargar el historial.</p>';
+  }
+}
+
+loadHistory();
+setInterval(loadHistory, 15000);
 </script>
 </body>
 </html>
