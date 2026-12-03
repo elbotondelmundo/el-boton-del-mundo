@@ -1,4 +1,4 @@
-
+i
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -60,6 +60,43 @@ h1{
   background:radial-gradient(circle at 34% 27%,#ff7777 0%,#e00018 48%,#79000b 100%);
   box-shadow:0 0 25px #e0000080,0 0 55px #b0000040,inset 0 0 22px #ffaaaa66;
   cursor:pointer;touch-action:manipulation;
+}
+  #worldButton{
+  position:relative;
+  isolation:isolate;
+  animation:buttonPulse 2s infinite;
+}
+
+#worldButton::after{
+  content:"";
+  position:absolute;
+  inset:-9px;
+  border:3px solid #ff263b;
+  border-radius:50%;
+  z-index:-1;
+  opacity:0;
+  animation:buttonWave 2s infinite;
+  pointer-events:none;
+}
+
+@keyframes buttonWave{
+  0%{
+    transform:scale(0.9);
+    opacity:0.8;
+  }
+  100%{
+    transform:scale(1.55);
+    opacity:0;
+  }
+}
+
+@keyframes buttonPulse{
+  0%,100%{
+    box-shadow:0 0 25px #e0000080,0 0 55px #b0000040,inset 0 0 22px #ffaaaa66;
+  }
+  50%{
+    box-shadow:0 0 35px #ff001a,0 0 70px #b0000080,inset 0 0 28px #ffaaaa88;
+  }
 }
 #worldButton:active{transform:scale(.96)}
 #worldButton:disabled{opacity:.65;cursor:wait}
