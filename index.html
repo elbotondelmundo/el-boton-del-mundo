@@ -402,20 +402,41 @@ async function loadWorldMap(){
       countryPath.setAttribute("tabindex","0");
 
       countryPath.addEventListener("click",()=>{
-        paths.forEach(element=>element.classList.remove("selected"));
-        countryPath.classList.add("selected");
+  paths.forEach(element=>element.classList.remove("selected"));
+  countryPath.classList.add("selected");
 
-        const total = totals[code]||0;
-        info.textContent =
-          `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
-      });
+  const total = totals[code]||0;
 
-      countryPath.addEventListener("keydown",event=>{
-        if(event.key==="Enter" || event.key===" "){
-          event.preventDefault();
-          countryPath.dispatchEvent(new Event("click"));
-        }
-      });
+  const ranking = Object.entries(totals)
+    .sort((a,b)=>b[1]-a[1]);
+
+  const position = ranking.findIndex(
+    item=>item[0]===code
+  )+1;
+
+  info.innerHTML = `
+    <div style="
+      padding:10px;
+      margin:5px auto;
+      max-width:280px;
+      background:#14243b;
+      border:1px solid #d6a743;
+      border-radius:12px;
+      color:#fff;
+      text-align:center;
+    ">
+      <div style="font-size:16px;font-weight:bold;color:#e5c77f">
+        ${countryName(code)}
+      </div>
+      <div style="font-size:13px;margin-top:5px">
+        ${total.toLocaleString("es-ES")} pulsaciones
+      </div>
+      <div style="font-size:12px;margin-top:5px;color:#d6a743">
+        🏆 Puesto ${position} del ranking mundial
+      </div>
+    </div>
+  `;
+});
 
       svg.appendChild(countryPath);
       paths.set(code,countryPath);
