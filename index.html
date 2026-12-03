@@ -20,7 +20,8 @@ body{
 .page{
   width:100%;height:100vh;height:100svh;
   display:flex;flex-direction:column;align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
+  gap:clamp(7px,1.5vh,13px);
   padding:max(8px,env(safe-area-inset-top)) 12px max(5px,env(safe-area-inset-bottom));
   overflow:hidden;
 }
@@ -49,11 +50,11 @@ h1{
 }
 .action{
   display:flex;flex-direction:column;align-items:center;
-  flex:0 0 auto;gap:7px;
+  flex:0 0 auto;gap:6px;
 }
 #worldButton{
-  width:clamp(118px,35vw,158px);
-  height:clamp(118px,35vw,158px);
+  width:clamp(112px,31vw,148px);
+  height:clamp(112px,31vw,148px);
   border-radius:50%;border:7px solid #720b12;
   color:white;font-size:23px;font-weight:bold;letter-spacing:1px;
   background:radial-gradient(circle at 34% 27%,#ff7777 0%,#e00018 48%,#79000b 100%);
@@ -67,12 +68,13 @@ h1{
   font-size:11px;text-align:center;
 }
 .globe-area{
-  flex:1 1 auto;width:100%;min-height:0;
+  flex:1 1 0;width:100%;min-height:0;
   display:flex;flex-direction:column;align-items:center;
   justify-content:center;overflow:hidden;
+  margin-top:-2px;
 }
 .globe-title{
-  flex:0 0 auto;margin:3px 0 0;color:#e4c47d;
+  flex:0 0 auto;margin:0;color:#e4c47d;
   font-size:14px;letter-spacing:2px;text-align:center;
 }
 .globe-subtitle{
@@ -80,11 +82,16 @@ h1{
   font-size:10px;text-align:center;
 }
 #world-globe{
-  width:100%;max-width:520px;flex:1 1 auto;
-  min-height:0;position:relative;overflow:hidden;
+  width:100%;max-width:430px;
+  height:clamp(190px,32vh,310px);
+  flex:0 1 auto;min-height:170px;
+  position:relative;overflow:hidden;
+}
+#world-globe canvas{
+  display:block;width:100%;height:100%;
 }
 #globe-info{
-  flex:0 0 auto;min-height:17px;padding:2px 0 4px;
+  flex:0 0 auto;min-height:17px;padding:2px 0 3px;
   color:#e5c77f;font-size:11px;text-align:center;
 }
 footer{
@@ -92,16 +99,19 @@ footer{
   font-size:9px;letter-spacing:1px;text-align:center;
 }
 @media(max-height:680px){
-  .page{padding-top:5px}
+  .page{gap:5px;padding-top:5px}
   .stat{padding:4px}
-  #worldButton{width:108px;height:108px}
+  #worldButton{width:100px;height:100px}
+  #world-globe{height:clamp(155px,27vh,210px);min-height:145px}
   .globe-title{font-size:12px}
+  .globe-subtitle{font-size:9px}
 }
 </style>
 </head>
 
 <body>
 <div class="page">
+
   <header>
     <h1>EL BOTÓN DEL MUNDO</h1>
     <p class="subtitle">Un botón. Un mundo. ¿Cuántas veces será pulsado?</p>
@@ -138,14 +148,14 @@ import { createClient } from
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
 const SUPABASE_URL = "https://xrzieypcxrjmcecpudik.supabase.co";
+
+/* IMPORTANTE: conserva aquí tu clave pública real de Supabase */
 const SUPABASE_KEY = "sb_publishable_zLdp9mnVh_UaIY1QKl6HLw_UbFLL6zV";
 
 const counter = document.getElementById("counter");
 const button = document.getElementById("worldButton");
 const statusText = document.getElementById("status");
 const onlineCount = document.getElementById("onlineCount");
-
-let supabase;
 
 async function rpc(name) {
   const response = await fetch(
@@ -193,6 +203,7 @@ button.addEventListener("click",async()=>{
         signal:AbortSignal.timeout(8000)
       });
       const result = await response.json();
+
       if(!response.ok || !result.success){
         console.error("País:",result);
       }
@@ -212,7 +223,7 @@ button.addEventListener("click",async()=>{
 loadCounter();
 
 try {
-  supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+  const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
 
   supabase
     .channel("world-counter-updates")
@@ -241,20 +252,25 @@ try {
   console.error("Realtime:",error);
 }
 
-/* El globo se carga después de iniciar el contador y el botón */
-setTimeout(loadGlobe,1500);
+/* Cargamos el globo sin bloquear el botón ni el contador */
+setTimeout(loadGlobe,1000);
 
 async function loadGlobe() {
   const container = document.getElementById("world-globe");
   const info = document.getElementById("globe-info");
 
   try {
-    info.textContent = "Cargando el planeta...";
+    info.textContent = "Preparando el planeta...";
 
     const globeModule = await import(
-      "https://esm.sh/globe.gl?bundle"
+      "https://esm.sh/globe.gl@2.46.2?bundle"
     );
+
     const Globe = globeModule.default;
+
+    if(typeof Globe !== "function"){
+      throw new Error("La biblioteca 3D no se ha cargado correctamente");
+    }
 
     const responses = await Promise.all([
       fetch("/api/countries"),
@@ -269,10 +285,11 @@ async function loadGlobe() {
     const world = await responses[1].json();
 
     if(!result.success || !Array.isArray(result.countries)){
-      throw new Error("Datos de países no válidos");
+      throw new Error("Los datos de países no son válidos");
     }
 
     let totals = {};
+
     result.countries.forEach(item=>{
       totals[item.country_code] = Number(item.total)||0;
     });
@@ -289,9 +306,11 @@ async function loadGlobe() {
     function countryColor(country){
       const code = country.properties["ISO3166-1-Alpha-2"];
       const total = totals[code]||0;
+
       if(total===0) return "#18304c";
 
       const intensity = Math.min(1,total/maxTotal());
+
       return `rgb(${Math.round(160+intensity*95)},${Math.round(105+intensity*110)},${Math.round(25+intensity*55)})`;
     }
 
@@ -308,22 +327,29 @@ async function loadGlobe() {
       }
     }
 
-    const globe = Globe()(container)
+    /* La configuración gráfica se pasa al crear Globe */
+    const globe = Globe({
+      rendererConfig:{
+        antialias:false,
+        alpha:true,
+        powerPreference:"low-power"
+      },
+      waitForGlobeReady:false,
+      animateIn:false
+    })(container);
+
+    globe
       .backgroundColor("rgba(0,0,0,0)")
       .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
       .showAtmosphere(true)
       .atmosphereColor("#d4a83f")
       .atmosphereAltitude(0.13)
-      .rendererConfig({
-        antialias:false,
-        alpha:true,
-        powerPreference:"low-power"
-      })
       .polygonsData(countries)
       .polygonCapColor(countryColor)
       .polygonSideColor(()=>"#101a2b")
       .polygonStrokeColor(() => "#c9a34a")
       .polygonAltitude(countryAltitude)
+      .polygonCapCurvatureResolution(5)
       .polygonLabel(country=>{
         const code = country.properties["ISO3166-1-Alpha-2"];
         const total = totals[code]||0;
@@ -332,16 +358,23 @@ async function loadGlobe() {
       .onPolygonClick(country=>{
         const code = country.properties["ISO3166-1-Alpha-2"];
         const total = totals[code]||0;
+
         info.textContent =
           `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
       });
 
     const renderer = globe.renderer();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+
+    if(!renderer){
+      throw new Error("No se ha podido crear el renderizador 3D");
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
 
     function resizeGlobe(){
       const width = container.clientWidth;
       const height = container.clientHeight;
+
       if(width>0 && height>0){
         globe.width(width);
         globe.height(height);
@@ -349,12 +382,13 @@ async function loadGlobe() {
     }
 
     resizeGlobe();
-    window.addEventListener("resize",resizeGlobe,{passive:true});
 
     if(window.ResizeObserver){
       const observer = new ResizeObserver(resizeGlobe);
       observer.observe(container);
     }
+
+    window.addEventListener("resize",resizeGlobe,{passive:true});
 
     globe.controls().autoRotate = true;
     globe.controls().autoRotateSpeed = 0.25;
@@ -367,9 +401,11 @@ async function loadGlobe() {
         if(!response.ok) return;
 
         const updated = await response.json();
+
         if(!updated.success || !Array.isArray(updated.countries)) return;
 
         totals = {};
+
         updated.countries.forEach(item=>{
           totals[item.country_code] = Number(item.total)||0;
         });
@@ -386,7 +422,7 @@ async function loadGlobe() {
 
   }catch(error){
     console.error("Error del globo:",error);
-    info.textContent = "El globo no está disponible temporalmente.";
+    info.textContent = "Error del globo: " + (error.message || String(error));
   }
 }
 </script>
