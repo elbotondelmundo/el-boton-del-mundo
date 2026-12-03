@@ -717,7 +717,9 @@ async function loadWorldMap(){
         ? String.fromCodePoint(...[...code].map(char => 127397 + char.charCodeAt(0)))
         : "🌍";
 
-      const country = validCode ? countryName(code) : "Desconocido";
+      const country = validCode
+  ? (new Intl.DisplayNames(["es"], {type:"region"}).of(code) || code)
+  : "Desconocido";
       const time = new Date(pulse.created_at).toLocaleTimeString("es-ES", {
         hour: "2-digit",
         minute: "2-digit"
