@@ -21,7 +21,7 @@ body{
   width:100%;height:100vh;height:100svh;
   display:flex;flex-direction:column;align-items:center;
   justify-content:flex-start;
-  gap:clamp(7px,1.5vh,13px);
+  gap:clamp(7px,1.4vh,12px);
   padding:max(8px,env(safe-area-inset-top)) 12px max(5px,env(safe-area-inset-bottom));
   overflow:hidden;
 }
@@ -53,8 +53,8 @@ h1{
   flex:0 0 auto;gap:6px;
 }
 #worldButton{
-  width:clamp(112px,31vw,148px);
-  height:clamp(112px,31vw,148px);
+  width:clamp(108px,31vw,145px);
+  height:clamp(108px,31vw,145px);
   border-radius:50%;border:7px solid #720b12;
   color:white;font-size:23px;font-weight:bold;letter-spacing:1px;
   background:radial-gradient(circle at 34% 27%,#ff7777 0%,#e00018 48%,#79000b 100%);
@@ -67,32 +67,64 @@ h1{
   min-height:15px;margin:0;color:#d6bd83;
   font-size:11px;text-align:center;
 }
-.globe-area{
+.map-area{
   flex:1 1 0;width:100%;min-height:0;
   display:flex;flex-direction:column;align-items:center;
   justify-content:center;overflow:hidden;
-  margin-top:-2px;
 }
-.globe-title{
+.map-title{
   flex:0 0 auto;margin:0;color:#e4c47d;
   font-size:14px;letter-spacing:2px;text-align:center;
 }
-.globe-subtitle{
-  flex:0 0 auto;margin:3px 0 0;color:#9da8ba;
+.map-subtitle{
+  flex:0 0 auto;margin:3px 0 5px;color:#9da8ba;
   font-size:10px;text-align:center;
 }
-#world-globe{
-  width:100%;max-width:430px;
-  height:clamp(190px,32vh,310px);
-  flex:0 1 auto;min-height:170px;
-  position:relative;overflow:hidden;
+#world-map{
+  width:100%;max-width:520px;
+  flex:1 1 auto;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
 }
-#world-globe canvas{
-  display:block;width:100%;height:100%;
+#world-map svg{
+  width:100%;height:100%;display:block;
+  overflow:visible;
 }
-#globe-info{
-  flex:0 0 auto;min-height:17px;padding:2px 0 3px;
+.country{
+  fill:#183b60;
+  stroke:#55718f;
+  stroke-width:.65;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+  cursor:pointer;
+  transition:fill .25s,filter .25s;
+}
+.country:hover{
+  fill:#4779a8;
+  filter:brightness(1.35);
+}
+.country.active{
+  fill:#d6a743;
+  stroke:#ffe4a0;
+  filter:drop-shadow(0 0 3px #e7b94f);
+}
+.country.selected{
+  stroke:#fff;
+  stroke-width:1.8;
+}
+#map-info{
+  flex:0 0 auto;min-height:18px;padding:3px 0;
   color:#e5c77f;font-size:11px;text-align:center;
+}
+.map-legend{
+  flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;gap:12px;
+  color:#aab4c4;font-size:9px;
+}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{
+  width:8px;height:8px;border-radius:50%;
+  display:inline-block;
 }
 footer{
   flex:0 0 auto;padding-bottom:2px;color:#697386;
@@ -101,10 +133,9 @@ footer{
 @media(max-height:680px){
   .page{gap:5px;padding-top:5px}
   .stat{padding:4px}
-  #worldButton{width:100px;height:100px}
-  #world-globe{height:clamp(155px,27vh,210px);min-height:145px}
-  .globe-title{font-size:12px}
-  .globe-subtitle{font-size:9px}
+  #worldButton{width:96px;height:96px}
+  .map-title{font-size:12px}
+  .map-subtitle{margin-bottom:2px}
 }
 </style>
 </head>
@@ -133,11 +164,26 @@ footer{
     <p id="status">Conectando con el mundo...</p>
   </section>
 
-  <section class="globe-area">
-    <h2 class="globe-title">EL MUNDO ESTÁ PULSANDO</h2>
-    <p class="globe-subtitle">Un mundo. Millones de pulsaciones.</p>
-    <div id="world-globe"></div>
-    <div id="globe-info">Preparando el planeta...</div>
+  <section class="map-area">
+    <h2 class="map-title">EL MUNDO ESTÁ PULSANDO</h2>
+    <p class="map-subtitle">Un mundo. Millones de pulsaciones.</p>
+
+    <div id="world-map">
+      <p style="color:#9da8ba;font-size:12px">Preparando el mapamundi...</p>
+    </div>
+
+    <div id="map-info">Cargando países...</div>
+
+    <div class="map-legend">
+      <span class="legend-item">
+        <span class="legend-dot" style="background:#183b60"></span>
+        Sin pulsaciones
+      </span>
+      <span class="legend-item">
+        <span class="legend-dot" style="background:#d6a743"></span>
+        Con pulsaciones
+      </span>
+    </div>
   </section>
 
   <footer>UNA PULSACIÓN PUEDE CAMBIARLO TODO</footer>
@@ -149,7 +195,7 @@ import { createClient } from
 
 const SUPABASE_URL = "https://xrzieypcxrjmcecpudik.supabase.co";
 
-/* IMPORTANTE: conserva aquí tu clave pública real de Supabase */
+/* Sustituye esta línea por tu clave pública real de Supabase */
 const SUPABASE_KEY = "sb_publishable_zLdp9mnVh_UaIY1QKl6HLw_UbFLL6zV";
 
 const counter = document.getElementById("counter");
@@ -212,6 +258,11 @@ button.addEventListener("click",async()=>{
     }
 
     statusText.textContent = "¡Tu pulsación cuenta para todo el mundo!";
+
+    if(window.refreshWorldMap){
+      window.refreshWorldMap();
+    }
+
   } catch(error) {
     console.error("Error al pulsar:",error);
     statusText.textContent = "No se pudo registrar. Inténtalo de nuevo.";
@@ -252,37 +303,36 @@ try {
   console.error("Realtime:",error);
 }
 
-/* Cargamos el globo sin bloquear el botón ni el contador */
-setTimeout(loadGlobe,1000);
+/* MAPA 2D INTERACTIVO */
+setTimeout(loadWorldMap,500);
 
-async function loadGlobe() {
-  const container = document.getElementById("world-globe");
-  const info = document.getElementById("globe-info");
+async function loadWorldMap(){
+  const container = document.getElementById("world-map");
+  const info = document.getElementById("map-info");
 
-  try {
-    info.textContent = "Preparando el planeta...";
+  try{
+    info.textContent = "Cargando los países...";
 
-    const globeModule = await import(
-      "https://esm.sh/globe.gl@2.46.2?bundle"
-    );
-
-    const Globe = globeModule.default;
-
-    if(typeof Globe !== "function"){
-      throw new Error("La biblioteca 3D no se ha cargado correctamente");
-    }
-
-    const responses = await Promise.all([
-      fetch("/api/countries"),
-      fetch("https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson")
+    const [d3, countriesResponse, totalsResponse] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/d3-geo@3/+esm"),
+      fetch("https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson"),
+      fetch("/api/countries")
     ]);
 
-    if(!responses[0].ok || !responses[1].ok){
-      throw new Error("No se pudieron descargar los datos geográficos");
+    if(!countriesResponse.ok){
+      throw new Error("No se pudo descargar el mapa mundial");
     }
 
-    const result = await responses[0].json();
-    const world = await responses[1].json();
+    if(!totalsResponse.ok){
+      throw new Error("No se pudieron descargar las pulsaciones por países");
+    }
+
+    const world = await countriesResponse.json();
+    const result = await totalsResponse.json();
+
+    if(!Array.isArray(world.features)){
+      throw new Error("El mapa geográfico no tiene un formato válido");
+    }
 
     if(!result.success || !Array.isArray(result.countries)){
       throw new Error("Los datos de países no son válidos");
@@ -294,30 +344,33 @@ async function loadGlobe() {
       totals[item.country_code] = Number(item.total)||0;
     });
 
-    const countries = world.features.filter(country=>{
-      const code = country.properties["ISO3166-1-Alpha-2"];
+    const width = 960;
+    const height = 500;
+
+    const svg = document.createElementNS(
+      "http://www.w3.org/2000/svg","svg"
+    );
+
+    svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label","Mapamundi interactivo de pulsaciones");
+
+    const features = world.features.filter(feature=>{
+      const code = feature.properties["ISO3166-1-Alpha-2"];
       return code && code !== "-99";
     });
 
-    function maxTotal(){
-      return Math.max(1,...Object.values(totals));
-    }
+    const collection = {
+      type:"FeatureCollection",
+      features
+    };
 
-    function countryColor(country){
-      const code = country.properties["ISO3166-1-Alpha-2"];
-      const total = totals[code]||0;
+    const projection = d3.geoNaturalEarth1()
+      .fitExtent([[8,8],[width-8,height-8]],collection);
 
-      if(total===0) return "#18304c";
+    const path = d3.geoPath(projection);
 
-      const intensity = Math.min(1,total/maxTotal());
-
-      return `rgb(${Math.round(160+intensity*95)},${Math.round(105+intensity*110)},${Math.round(25+intensity*55)})`;
-    }
-
-    function countryAltitude(country){
-      const code = country.properties["ISO3166-1-Alpha-2"];
-      return totals[code] ? 0.009 : 0.002;
-    }
+    const paths = new Map();
 
     function countryName(code){
       try{
@@ -327,75 +380,53 @@ async function loadGlobe() {
       }
     }
 
-    /* La configuración gráfica se pasa al crear Globe */
-    const globe = Globe({
-      rendererConfig:{
-        antialias:false,
-        alpha:true,
-        powerPreference:"low-power"
-      },
-      waitForGlobeReady:false,
-      animateIn:false
-    })(container);
-
-    globe
-      .backgroundColor("rgba(0,0,0,0)")
-      .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
-      .showAtmosphere(true)
-      .atmosphereColor("#d4a83f")
-      .atmosphereAltitude(0.13)
-      .polygonsData(countries)
-      .polygonCapColor(countryColor)
-      .polygonSideColor(()=>"#101a2b")
-      .polygonStrokeColor(() => "#c9a34a")
-      .polygonAltitude(countryAltitude)
-      .polygonCapCurvatureResolution(5)
-      .polygonLabel(country=>{
-        const code = country.properties["ISO3166-1-Alpha-2"];
+    function drawColors(){
+      paths.forEach((element,code)=>{
         const total = totals[code]||0;
-        return `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
-      })
-      .onPolygonClick(country=>{
-        const code = country.properties["ISO3166-1-Alpha-2"];
-        const total = totals[code]||0;
+        element.classList.toggle("active",total>0);
+        element.setAttribute(
+          "aria-label",
+          `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`
+        );
+      });
+    }
 
+    features.forEach(country=>{
+      const code = country.properties["ISO3166-1-Alpha-2"];
+      const countryPath = document.createElementNS(
+        "http://www.w3.org/2000/svg","path"
+      );
+
+      countryPath.setAttribute("d",path(country));
+      countryPath.setAttribute("class","country");
+      countryPath.setAttribute("tabindex","0");
+
+      countryPath.addEventListener("click",()=>{
+        paths.forEach(element=>element.classList.remove("selected"));
+        countryPath.classList.add("selected");
+
+        const total = totals[code]||0;
         info.textContent =
           `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
       });
 
-    const renderer = globe.renderer();
+      countryPath.addEventListener("keydown",event=>{
+        if(event.key==="Enter" || event.key===" "){
+          event.preventDefault();
+          countryPath.dispatchEvent(new Event("click"));
+        }
+      });
 
-    if(!renderer){
-      throw new Error("No se ha podido crear el renderizador 3D");
-    }
+      svg.appendChild(countryPath);
+      paths.set(code,countryPath);
+    });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
-
-    function resizeGlobe(){
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-
-      if(width>0 && height>0){
-        globe.width(width);
-        globe.height(height);
-      }
-    }
-
-    resizeGlobe();
-
-    if(window.ResizeObserver){
-      const observer = new ResizeObserver(resizeGlobe);
-      observer.observe(container);
-    }
-
-    window.addEventListener("resize",resizeGlobe,{passive:true});
-
-    globe.controls().autoRotate = true;
-    globe.controls().autoRotateSpeed = 0.25;
+    container.replaceChildren(svg);
+    drawColors();
 
     info.textContent = "Toca un país para descubrir sus pulsaciones.";
 
-    async function updateCountries(){
+    async function updateMap(){
       try{
         const response = await fetch("/api/countries");
         if(!response.ok) return;
@@ -410,19 +441,19 @@ async function loadGlobe() {
           totals[item.country_code] = Number(item.total)||0;
         });
 
-        globe
-          .polygonCapColor(countryColor)
-          .polygonAltitude(countryAltitude);
+        drawColors();
       }catch(error){
-        console.error("Actualización de países:",error);
+        console.error("Actualización del mapa:",error);
       }
     }
 
-    setInterval(updateCountries,60000);
+    window.refreshWorldMap = updateMap;
+    setInterval(updateMap,60000);
 
   }catch(error){
-    console.error("Error del globo:",error);
-    info.textContent = "Error del globo: " + (error.message || String(error));
+    console.error("Error del mapa:",error);
+    info.textContent = "Error al cargar el mapa: " +
+      (error.message || String(error));
   }
 }
 </script>
