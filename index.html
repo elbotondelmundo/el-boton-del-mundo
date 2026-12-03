@@ -3,142 +3,267 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
 <title>El Botón del Mundo</title>
 
 <style>
 * {
   box-sizing: border-box;
 }
-  
-body {
-  flex-direction: column;
+
+html, body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle, #252525, #080808 70%);
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #080b12;
 }
 
-main {
-  max-width: 500px;
+body {
+  color: #fff;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(ellipse at 50% 35%, #202536 0%, #0b101b 55%, #05070c 100%);
+}
+
+.page {
   width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(5px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+header {
+  flex: 0 0 auto;
+  text-align: center;
+  padding-top: 3px;
 }
 
 h1 {
-  font-size: 36px;
+  margin: 0;
+  font-size: clamp(21px, 5vw, 29px);
   letter-spacing: 2px;
+  text-shadow: 0 0 18px #d7a84455;
 }
 
-p {
-  color: #aaa;
-  line-height: 1.6;
+.subtitle {
+  margin: 5px 0 0;
+  color: #b7bdc9;
+  font-size: 12px;
 }
 
-.counter {
-  font-size: 48px;
+.stats {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.stat {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 5px;
+  border: 1px solid #8e713d66;
+  border-radius: 12px;
+  background: #172033bb;
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: clamp(21px, 5vw, 28px);
   font-weight: bold;
-  margin: 30px 0;
   color: #fff;
+  font-variant-numeric: tabular-nums;
 }
 
-button {
-  width: 220px;
-  height: 220px;
+.stat-label {
+  display: block;
+  margin-top: 3px;
+  color: #c5b58f;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+#worldButton {
+  width: clamp(118px, 35vw, 158px);
+  height: clamp(118px, 35vw, 158px);
   border-radius: 50%;
-  border: 9px solid #710000;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #ff5555,
-    #d00000 60%,
-    #710000
-  );
+  border: 7px solid #720b12;
   color: white;
-  font-size: 27px;
+  font-size: 23px;
   font-weight: bold;
+  letter-spacing: 1px;
+  background: radial-gradient(circle at 34% 27%, #ff7777 0%, #e00018 48%, #79000b 100%);
+  box-shadow: 0 0 25px #e0000080, 0 0 55px #b0000040, inset 0 0 22px #ffaaaa66;
   cursor: pointer;
-  box-shadow: 0 0 35px #e0000055,
-              inset 0 0 20px #ff999955;
+  transition: transform .15s, box-shadow .2s;
 }
 
-button:active {
+#worldButton:active {
   transform: scale(.96);
 }
 
-button:disabled {
-  opacity: .6;
+#worldButton:disabled {
+  opacity: .65;
   cursor: wait;
 }
 
 #status {
-  min-height: 28px;
-  margin-top: 25px;
+  min-height: 15px;
+  margin: 0;
+  color: #d6bd83;
+  font-size: 11px;
+  text-align: center;
+}
+
+.globe-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.globe-title {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  color: #e4c47d;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.globe-subtitle {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  color: #9da8ba;
+  font-size: 10px;
+  text-align: center;
+}
+
+#world-globe {
+  width: 100%;
+  max-width: 520px;
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+#globe-info {
+  flex: 0 0 auto;
+  min-height: 17px;
+  padding: 2px 0 4px;
+  color: #e5c77f;
+  font-size: 11px;
+  text-align: center;
 }
 
 footer {
-  margin-top: 45px;
-  color: #666;
-  font-size: 12px;
+  flex: 0 0 auto;
+  padding-bottom: 2px;
+  color: #697386;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+@media (max-height: 680px) {
+  .page {
+    padding-top: 5px;
+  }
+
+  .stat {
+    padding: 4px;
+  }
+
+  #worldButton {
+    width: 108px;
+    height: 108px;
+  }
+
+  .globe-title {
+    font-size: 12px;
+  }
 }
 </style>
 </head>
 
 <body>
+<div class="page">
 
-<main>
-  <h1>EL BOTÓN DEL MUNDO</h1>
+  <header>
+    <h1>EL BOTÓN DEL MUNDO</h1>
+    <p class="subtitle">Un botón. Un mundo. ¿Cuántas veces será pulsado?</p>
+  </header>
 
-  <p>
-    Un botón. Un mundo.<br>
-    ¿Cuántas veces será pulsado?
-  </p>
+  <section class="stats">
+    <div class="stat">
+      <span class="stat-number" id="counter">...</span>
+      <span class="stat-label">PULSACIONES MUNDIALES</span>
+    </div>
 
-  <div class="counter" id="counter">...</div>
+    <div class="stat">
+      <span class="stat-number" id="onlineCount">0</span>
+      <span class="stat-label">PERSONAS CONECTADAS</span>
+    </div>
+  </section>
 
-  <p>PULSACIONES MUNDIALES</p>
+  <section class="action">
+    <button id="worldButton">PULSAR</button>
+    <p id="status">Conectando con el mundo...</p>
+  </section>
 
-  <p>PERSONAS CONECTADAS</p>
-<div class="counter" id="onlineCount">0</div>
-  <button id="worldButton">PULSAR</button>
-
-  <p id="status">Conectando con el mundo...</p>
+  <section class="globe-area">
+    <h2 class="globe-title">EL MUNDO ESTÁ PULSANDO</h2>
+    <p class="globe-subtitle">Un mundo. Millones de pulsaciones.</p>
+    <div id="world-globe"></div>
+    <div id="globe-info">Cargando el planeta...</div>
+  </section>
 
   <footer>UNA PULSACIÓN PUEDE CAMBIARLO TODO</footer>
-</main>
+
+</div>
 
 <script type="module">
-
 import { createClient } from
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
-
-// CONFIGURACIÓN DE SUPABASE
 
 const SUPABASE_URL =
   "https://xrzieypcxrjmcecpudik.supabase.co";
 
-// IMPORTANTE: sustituye el texto por tu clave pública real.
-const SUPABASE_KEY = "sb_publishable_zLdp9mnVh_UaIY1QKl6HLw_UbFLL6zV";
+const SUPABASE_KEY =
+  "sb_publishable_zLdp9mnVh_UaIY1QKl6HLw_UbFLL6zV";
 
 const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-// ELEMENTOS DE LA WEB
-
 const counter = document.getElementById("counter");
 const button = document.getElementById("worldButton");
 const statusText = document.getElementById("status");
-
-// CONSULTA A SUPABASE
+const onlineCount = document.getElementById("onlineCount");
 
 async function supabaseRequest(functionName) {
-
   const response = await fetch(
     `${SUPABASE_URL}/rest/v1/rpc/${functionName}`,
     {
@@ -154,39 +279,58 @@ async function supabaseRequest(functionName) {
   );
 
   if (!response.ok) {
-    const errorText = await response.text();
-
-    throw new Error(
-      "Error " + response.status + ": " + errorText
-    );
+    throw new Error(await response.text());
   }
 
   return await response.json();
 }
 
-// CARGAR CONTADOR
-
 async function loadCounter() {
-
   try {
-
     const total = await supabaseRequest("get_counter");
-
-    counter.textContent =
-      Number(total).toLocaleString("es-ES");
-
+    counter.textContent = Number(total).toLocaleString("es-ES");
     statusText.textContent = "Contador mundial conectado";
-
   } catch (error) {
-
-    statusText.textContent =
-      "No se pudo conectar. Revisa la configuración.";
-
-    console.error("Error al cargar contador:", error);
+    console.error("Error del contador:", error);
+    statusText.textContent = "No se pudo conectar el contador";
   }
 }
 
-// ACTIVAR ACTUALIZACIONES EN TIEMPO REAL
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  statusText.textContent = "Registrando tu pulsación...";
+
+  try {
+    const total = await supabaseRequest("increment_counter");
+    counter.textContent = Number(total).toLocaleString("es-ES");
+
+    try {
+      const countryResponse = await fetch("/api/country", {
+        method: "POST"
+      });
+
+      const countryResult = await countryResponse.json();
+
+      if (!countryResponse.ok || !countryResult.success) {
+        console.error("Error registrando país:", countryResult);
+      }
+    } catch (countryError) {
+      console.error("Error de país:", countryError);
+    }
+
+    statusText.textContent =
+      "¡Tu pulsación cuenta para todo el mundo!";
+
+  } catch (error) {
+    console.error("Error al pulsar:", error);
+    statusText.textContent =
+      "No se pudo registrar. Inténtalo de nuevo.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+loadCounter();
 
 supabase
   .channel("world-counter-updates")
@@ -197,82 +341,9 @@ supabase
       schema: "public",
       table: "world_counter"
     },
-    () => {
-      loadCounter();
-    }
+    () => loadCounter()
   )
-  .subscribe((status) => {
-
-    if (status === "SUBSCRIBED") {
-      console.log("Conexión Realtime activa");
-    }
-
-    if (status === "CHANNEL_ERROR") {
-      console.error("Error en conexión Realtime");
-    }
-
-    if (status === "TIMED_OUT") {
-      console.error("Tiempo de conexión agotado");
-    }
-  });
-
-// REGISTRAR PULSACIÓN
-
-button.addEventListener("click", async () => {
-
-  button.disabled = true;
-
-  statusText.textContent =
-    "Registrando tu pulsación...";
-
-  try {
-
-    const total = await supabaseRequest("increment_counter");
-
-    counter.textContent =
-      Number(total).toLocaleString("es-ES");
-
-    // REGISTRAR PAÍS DE LA PULSACIÓN
-
-try {
-  const countryResponse = await fetch("/api/country", {
-    method: "POST"
-  });
-
-  const countryResult = await countryResponse.json();
-
-  if (!countryResponse.ok || !countryResult.success) {
-    console.error("No se pudo registrar el país:", countryResult);
-  } else {
-    console.log("País registrado:", countryResult.country);
-  }
-
-} catch (countryError) {
-  console.error("Error al registrar el país:", countryError);
-}
-
-    statusText.textContent =
-      "¡Tu pulsación cuenta para todo el mundo!";
-
-  } catch (error) {
-
-    statusText.textContent =
-      "No se pudo registrar. Inténtalo de nuevo.";
-
-    console.error("Error al registrar pulsación:", error);
-
-  } finally {
-
-    button.disabled = false;
-  }
-});
-
-// INICIAR CONTADOR
-
-loadCounter();
-
-  
-// CONTADOR DE PERSONAS CONECTADAS
+  .subscribe();
 
 const onlineChannel = supabase.channel("online-users", {
   config: {
@@ -284,75 +355,18 @@ const onlineChannel = supabase.channel("online-users", {
 
 onlineChannel
   .on("presence", { event: "sync" }, () => {
-    const presenceState = onlineChannel.presenceState();
-
-    const totalOnline = Object.keys(presenceState).length;
-
-    document.getElementById("onlineCount").textContent =
-      totalOnline.toLocaleString("es-ES");
+    const state = onlineChannel.presenceState();
+    onlineCount.textContent =
+      Object.keys(state).length.toLocaleString("es-ES");
   })
-  .subscribe(async (status) => {
-    if (status === "SUBSCRIBED") {
+  .subscribe(async (state) => {
+    if (state === "SUBSCRIBED") {
       await onlineChannel.track({
         online_at: new Date().toISOString()
       });
     }
   });
-  
 </script>
-
-<section id="world-globe-section">
-  <h2>EL MUNDO ESTÁ PULSANDO</h2>
-  <p>Un mundo. Millones de pulsaciones.</p>
-
-  <div id="world-globe"></div>
-
-  <div id="globe-info">
-    Toca un país para descubrir sus pulsaciones.
-  </div>
-</section>
-
-<style>
-#world-globe-section {
-  width: 100%;
-max-width: 100%;
-clear: both;
-position: relative;
-  display: block;
-clear: both;
-flex: 0 0 100%;
-  width: 100%;
-  margin: 45px auto 20px;
-  padding: 20px 10px;
-  text-align: center;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-#world-globe-section h2 {
-  font-size: 21px;
-  letter-spacing: 2px;
-}
-
-#world-globe-section p {
-  color: #aaa;
-  font-size: 14px;
-}
-
-#world-globe {
-  width: 100%;
-  max-width: 650px;
-  height: 420px;
-  margin: auto;
-  overflow: hidden;
-}
-
-#globe-info {
-  color: white;
-  font-size: 15px;
-  padding: 12px;
-}
-</style>
 
 <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
 
@@ -360,6 +374,14 @@ flex: 0 0 100%;
 (async function () {
   const container = document.getElementById("world-globe");
   const info = document.getElementById("globe-info");
+
+  let globe = null;
+  let totals = {};
+
+  function showGlobeError(error) {
+    console.error("Error del globo:", error);
+    info.textContent = "El globo no está disponible temporalmente.";
+  }
 
   try {
     if (typeof Globe === "undefined") {
@@ -378,14 +400,12 @@ flex: 0 0 100%;
     const result = await dataResponse.json();
     const world = await mapResponse.json();
 
-    if (!result.success) {
-      throw new Error(result.message || "Error consultando países");
+    if (!result.success || !Array.isArray(result.countries)) {
+      throw new Error("Respuesta de países no válida");
     }
 
-    const totals = {};
-
     result.countries.forEach(item => {
-      totals[item.country_code] = Number(item.total);
+      totals[item.country_code] = Number(item.total) || 0;
     });
 
     const countries = world.features.filter(country => {
@@ -393,9 +413,30 @@ flex: 0 0 100%;
       return code && code !== "-99";
     });
 
-    const maxTotal = Math.max(1, ...Object.values(totals));
+    const maxTotal = () =>
+      Math.max(1, ...Object.values(totals));
 
-    const nameFor = code => {
+    function countryColor(country) {
+      const code = country.properties["ISO3166-1-Alpha-2"];
+      const total = totals[code] || 0;
+
+      if (total === 0) return "#18304c";
+
+      const intensity = Math.min(1, total / maxTotal());
+
+      return `rgb(
+        ${Math.round(160 + intensity * 95)},
+        ${Math.round(105 + intensity * 110)},
+        ${Math.round(25 + intensity * 55)}
+      )`;
+    }
+
+    function countryAltitude(country) {
+      const code = country.properties["ISO3166-1-Alpha-2"];
+      return totals[code] ? 0.012 : 0.003;
+    }
+
+    function countryName(code) {
       try {
         return new Intl.DisplayNames(["es"], {
           type: "region"
@@ -403,97 +444,92 @@ flex: 0 0 100%;
       } catch {
         return code;
       }
-    };
+    }
 
-    const globe = Globe()(container)
-      .backgroundColor("#080b16")
+    globe = Globe()(container)
+      .backgroundColor("rgba(0,0,0,0)")
       .globeImageUrl(
         "https://unpkg.com/three-globe/example/img/earth-night.jpg"
       )
       .showAtmosphere(true)
       .atmosphereColor("#d4a83f")
-      .atmosphereAltitude(0.18)
+      .atmosphereAltitude(0.16)
       .polygonsData(countries)
-      .polygonCapColor(country => {
-        const code = country.properties["ISO3166-1-Alpha-2"];
-        const total = totals[code] || 0;
-
-        if (total === 0) return "#18304c";
-
-        const intensity = Math.min(1, total / maxTotal);
-        return `rgb(${Math.round(160 + intensity * 95)}, ${Math.round(105 + intensity * 110)}, ${Math.round(25 + intensity * 55)})`;
-      })
+      .polygonCapColor(countryColor)
       .polygonSideColor(() => "#101a2b")
       .polygonStrokeColor(() => "#c9a34a")
-      .polygonAltitude(country => {
-        const code = country.properties["ISO3166-1-Alpha-2"];
-        return totals[code] ? 0.012 : 0.003;
-      })
+      .polygonAltitude(countryAltitude)
       .polygonLabel(country => {
         const code = country.properties["ISO3166-1-Alpha-2"];
         const total = totals[code] || 0;
-        return `${country.properties.name}: ${total.toLocaleString("es-ES")} pulsaciones`;
+        return `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
       })
       .onPolygonClick(country => {
         const code = country.properties["ISO3166-1-Alpha-2"];
         const total = totals[code] || 0;
         info.textContent =
-          `${nameFor(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
+          `${countryName(code)}: ${total.toLocaleString("es-ES")} pulsaciones`;
       });
 
-    globe.width(container.clientWidth);
-    globe.height(420);
+    function resizeGlobe() {
+      if (!globe) return;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      if (width > 0 && height > 0) {
+        globe.width(width);
+        globe.height(height);
+      }
+    }
+
+    resizeGlobe();
+    window.addEventListener("resize", resizeGlobe);
+
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(resizeGlobe);
+      observer.observe(container);
+    }
 
     globe.controls().autoRotate = true;
     globe.controls().autoRotateSpeed = 0.35;
 
-    window.addEventListener("resize", () => {
-      globe.width(container.clientWidth);
-    });
+    info.textContent = "Toca un país para descubrir sus pulsaciones.";
 
-    info.textContent = "Globo conectado. Toca un país.";
-
-    setInterval(async () => {
+    async function updateCountries() {
       try {
         const response = await fetch("/api/countries");
+
+        if (!response.ok) return;
+
         const updated = await response.json();
 
-        if (!updated.success) return;
+        if (!updated.success || !Array.isArray(updated.countries)) {
+          return;
+        }
 
-        Object.keys(totals).forEach(code => delete totals[code]);
+        totals = {};
 
         updated.countries.forEach(item => {
-          totals[item.country_code] = Number(item.total);
+          totals[item.country_code] = Number(item.total) || 0;
         });
 
-        const newMax = Math.max(1, ...Object.values(totals));
-
         globe
-          .polygonCapColor(country => {
-            const code = country.properties["ISO3166-1-Alpha-2"];
-            const total = totals[code] || 0;
-            if (!total) return "#18304c";
-
-            const intensity = Math.min(1, total / newMax);
-            return `rgb(${Math.round(160 + intensity * 95)}, ${Math.round(105 + intensity * 110)}, ${Math.round(25 + intensity * 55)})`;
-          })
-          .polygonAltitude(country => {
-            const code = country.properties["ISO3166-1-Alpha-2"];
-            return totals[code] ? 0.012 : 0.003;
-          });
+          .polygonCapColor(countryColor)
+          .polygonAltitude(countryAltitude);
 
       } catch (error) {
-        console.error("Actualización del globo:", error);
+        console.error("Actualización de países:", error);
       }
-    }, 60000);
+    }
+
+    setInterval(updateCountries, 60000);
 
   } catch (error) {
-    console.error("Error del globo:", error);
-    info.textContent = "No se pudo cargar el globo. Inténtalo más tarde.";
+    showGlobeError(error);
   }
 })();
 </script>
+
 </body>
 </html>
-
-
