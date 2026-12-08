@@ -63,6 +63,33 @@ h1{
   font-weight:400;
   letter-spacing:1px;
 }
+  
+.language-selector{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:12px auto 4px;
+}
+
+.language-button{
+  padding:7px 13px;
+  border:1px solid #55718f;
+  border-radius:20px;
+  background:#101f35;
+  color:#b7c9dc;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+
+.language-button.active{
+  border-color:#d6a743;
+  background:linear-gradient(135deg,#29415f,#183b60);
+  color:#e5c77f;
+  box-shadow:0 0 10px #d6a74333;
+}
+  
 .stats{
   width:100%;max-width:430px;display:flex;gap:9px;
   justify-content:center;flex:0 0 auto;
@@ -403,15 +430,20 @@ footer{
 <body>
 <div class="page">
 
-  <header>
-    <h1>EL BOTÓN DEL MUNDO</h1>
-    <p class="subtitle">Un botón. Un mundo. ¿Cuántas veces será pulsado?</p>
+  
+<header>
+  <h1>EL BOTÓN DEL MUNDO</h1>
+  <p class="subtitle">Un botón. Un mundo. ¿Cuántas veces será pulsado?</p>
 
-<p class="international-subtitle">
-  ONE BUTTON. ONE WORLD.
-  <span>Every click leaves a mark.</span>
-</p>
+  <p class="international-subtitle">
+    ONE BUTTON. ONE WORLD.
+    <span>Every click leaves a mark.</span>
+  </p>
 
+  <div class="language-selector">
+    <button id="lang-es" class="language-button active" type="button">🇪🇸 ESPAÑOL</button>
+    <button id="lang-en" class="language-button" type="button">🇬🇧 ENGLISH</button>
+  </div>
 </header>
 
   <section class="stats">
@@ -865,6 +897,22 @@ shareButton.addEventListener("click", async () => {
     }
   }
 });
+  
+const langES = document.getElementById("lang-es");
+const langEN = document.getElementById("lang-en");
+
+langES.addEventListener("click", () => {
+  langES.classList.add("active");
+  langEN.classList.remove("active");
+  document.documentElement.lang = "es";
+});
+
+langEN.addEventListener("click", () => {
+  langEN.classList.add("active");
+  langES.classList.remove("active");
+  document.documentElement.lang = "en";
+});
+  
 </script>
 </body>
 </html>
