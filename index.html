@@ -106,6 +106,26 @@ h1{
   isolation:isolate;
   animation:buttonPulse 2s infinite;
 }
+  #shareButton{
+  display:block;
+  width:min(85%,280px);
+  margin:12px auto 8px;
+  padding:11px 15px;
+  border:1px solid #d6a743;
+  border-radius:25px;
+  background:linear-gradient(135deg,#183b60,#101f35);
+  color:#e5c77f;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+  cursor:pointer;
+  box-shadow:0 0 12px #d6a74322;
+}
+
+#shareButton:active{
+  transform:scale(.97);
+  box-shadow:0 0 18px #d6a74366;
+}
 
 #worldButton::after{
   content:"";
@@ -384,7 +404,12 @@ footer{
   <section class="action">
     <button id="worldButton" type="button">PULSAR</button>
     <p id="status">Conectando con el mundo...</p>
-  </section>
+
+<button id="shareButton" type="button">
+  🌍 COMPARTIR CON EL MUNDO
+</button>
+
+</section>
 
   <section class="map-area">
     <h2 class="map-title">EL MUNDO ESTÁ PULSANDO</h2>
@@ -791,6 +816,28 @@ async function loadWorldMap(){
 
 loadHistory();
 setInterval(loadHistory, 15000);
+  const shareButton = document.getElementById("shareButton");
+
+shareButton.addEventListener("click", async () => {
+  const shareData = {
+    title: "El Botón del Mundo",
+    text: "¡Un botón, un mundo! Entra y deja tu pulsación. 🌍",
+    url: "https://el-boton-del-mundo.pages.dev"
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("¡Enlace copiado! Compártelo con tus amigos.");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("No se pudo compartir. Puedes copiar el enlace de la página.");
+    }
+  }
+});
 </script>
 </body>
 </html>
